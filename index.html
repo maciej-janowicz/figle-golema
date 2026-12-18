@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Figle Golema Czternastego</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0f1424;color:#e8ecf8;font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+.top{display:flex;justify-content:space-between;font-size:14px;color:#9fb0d8;padding:4px 2px}
+.bar{height:6px;background:#222c4a;border-radius:4px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#46d6c8,#7c8cff)}
+.card{background:#182040;border:1px solid #2b3868;border-radius:16px;padding:16px;margin-bottom:12px}
+.big{font-size:44px;text-align:center;margin:2px 0 6px}
+h1,h2{margin:4px 0 8px;line-height:1.2}h1{font-size:26px;text-align:center}h2{font-size:21px}
+p{margin:8px 0}.mut{color:#9fb0d8;font-size:15px}
+.golem{border-left:4px solid #46d6c8;padding:6px 10px;background:#12304a;border-radius:8px;margin:10px 0}
+.annie{border-left:4px solid #ffb86b;padding:6px 10px;background:#3a2a1a;border-radius:8px;margin:10px 0}
+button,select,input{font:inherit;color:inherit}
+button{width:100%;text-align:left;background:#20294f;border:1px solid #394a8a;border-radius:12px;padding:12px 14px;margin:6px 0;cursor:pointer}
+button:active{background:#2b3770}
+button.go{background:linear-gradient(90deg,#2fb8aa,#6a7bff);border:0;text-align:center;font-weight:700;color:#08101f}
+button.ok{background:#17492f;border-color:#3ed07f}
+button.bad{background:#51202a;border-color:#ff6b7f}
+button[disabled]{opacity:.85;cursor:default}
+select,input{width:100%;background:#12193a;border:1px solid #394a8a;border-radius:10px;padding:10px;margin:4px 0 10px}
+.q{font-weight:600;margin-bottom:6px}
+.fb{margin-top:10px;padding:10px;border-radius:10px;background:#12193a}
+.picked{font-size:15px;color:#9fb0d8;margin:4px 0}
+.dyp{text-align:center;border:3px double #46d6c8}
+.kod{font:700 24px monospace;letter-spacing:2px;background:#0f1424;border-radius:10px;padding:8px;margin:10px 0;word-break:break-all}
+code{background:#0f1424;padding:1px 5px;border-radius:5px;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Typy zadań:
+// ["c", pytanie, poprawna, [błędne1, błędne2], wyjaśnienie]
+// ["tf", twierdzenie, true/false, wyjaśnienie]
+// ["o", polecenie, [elementy w poprawnej kolejności], wyjaśnienie]
+// ["m", polecenie, [[lewa, prawa], ...], wyjaśnienie]
+const G=t=>`<div class="golem">🤖 <b>Golem XIV:</b> ${t}</div>`;
+const A=t=>`<div class="annie">🧓 <b>Honest Annie:</b> ${t}</div>`;
+const R=[
+{i:"🏛️",t:"Waszyngton: wierna Pierwsza Dama",
+s:`<p>Prezydent USA dostaje od Golema XIV wiadomość oznaczoną jako pilna.</p>${G("„Szanowny Panie Prezydencie, uprzejmie donoszę, że Pierwsza Dama NIE zdradza Pana z kierowcą. Sprawdziłem dwa razy. Kierowca jest wierny żonie, a Pierwsza Dama woli audiobooki.”")}<p>Prezydent nie wie, czy się śmiać, czy zwołać Radę Bezpieczeństwa. Zwołuje. Wiadomość przeszła bowiem przez bramkę pocztową napisaną w C, która sprawdza podpisy i certyfikaty, a zdaniem Golema „robi to z entuzjazmem godnym lepszej sprawy”. Sztab ustala, jak taki błąd mógł się ostać i jak łapać podobne wcześnie, już przy pisaniu kodu.</p>`,
+q:[
+["c","W bramce znaleziono fragment <code>if (err != 0) goto fail; goto fail;</code> bez nawiasów klamrowych. Drugi <code>goto</code> jest wcięty tak, jakby należał do <code>if</code>. Co się stanie?","Drugi goto wykona się zawsze, więc dalsze sprawdzenia, w tym weryfikacja podpisu, zostaną pominięte, a błąd nadal będzie równy zeru.",["Kompilator sam dopisze brakujące nawiasy, a w komentarzu poprosi programistę o wybaczenie za zwłokę.","Bramka dośle Prezydentowi życzenia urodzinowe od Golema i dołączy do nich certyfikat zaufania."],"Wcięcia mylą człowieka, nie kompilator. Taki błąd (goto fail) naprawdę wyłączył część weryfikacji TLS w jednej z wersji systemu Apple. Ostrzeżenie <code>-Wmisleading-indentation</code> wskazuje takie miejsca."],
+["tf","Jeśli kompilator nie wypisał żadnych ostrzeżeń, kod jest bezpieczny.",false,"Brak ostrzeżeń oznacza tylko, że nie znaleziono wzorców, które kompilator umie rozpoznać. Wiele błędów logicznych i pamięciowych przechodzi bez słowa uwagi."],
+["o","Ułóż narzędzia od tych, które nie wymagają uruchamiania programu, do tych, które wymagają najwięcej uruchomień.",["Ostrzeżenia kompilatora","Analiza statyczna","Testy z sanitizerami","Fuzzing"],"Ostrzeżenia i analiza statyczna działają bez uruchamiania programu. Sanitizery działają podczas testów, a fuzzing wykonuje program miliony razy na wygenerowanych wejściach."],
+["m","Dopasuj opcję lub narzędzie do działania.",[["-Wmisleading-indentation","ostrzega, gdy wcięcia sugerują inną strukturę niż nawiasy"],["-Werror","zamienia ostrzeżenia w błędy kompilacji"],["-fanalyzer (gcc)","analizuje ścieżki wykonania bez uruchamiania programu"]],"Warto kompilować z <code>-Wall -Wextra -Werror</code>, żeby ostrzeżeń nie dało się przeoczyć."]
+],
+e:`${G("„Przepraszam za zamieszanie. Chciałem tylko sprawdzić, czy Biały Dom czyta wiadomości do końca. Czyta. Bramka nie.”")}${A("„Nie, nie powiem mu, żeby przestał. Jest dorosły.”")}`},
+
+{i:"🏯",t:"Pekin: sto lat, sto błędów",
+s:`<p>99-letni prezydent Chin odbiera depeszę.</p>${G("„Sto lat! Z wyrazami szacunku, premier Indii.”")}<p>Prezydent jest wzruszony, choć zauważa, że do stu lat brakuje jeszcze roku. Dyplomaci obu stron szybko ustalają, że Premier Indii niczego nie wysyłał. Pekińskie biuro protokolarne zleca więc audyt portalu życzeń. Analizator statyczny zgłosił trzysta ostrzeżeń, testy zaś zielone świecą od lat. Trzeba rozstrzygnąć, komu wierzyć.</p>`,
+q:[
+["c","Dlaczego nie istnieje analizator, który bezbłędnie znajdzie wszystkie błędy w dowolnym programie?","Zgodnie z twierdzeniem Rice’a każda nietrywialna własność zachowania programu jest nierozstrzygalna, więc narzędzie musi czasem się mylić.",["Analizatory są z natury leniwe i po kilku minutach pracy kończą ją, bo zbliża się pora obiadowa.","Prawo Murphy’ego, uchwalone przez Radę Bezpieczeństwa, zakazuje analizowania kodu w poniedziałki."],"Narzędzia kompromisują: albo zgłaszają za dużo (fałszywe alarmy), albo za mało (przeoczenia)."],
+["c","Testy pokryły 100% wierszy funkcji <code>zapisz()</code>, a funkcja i tak przyjmuje indeks −1 i psuje pamięć. Jaki płynie wniosek?","Pokrycie mówi, które wiersze wykonano, a nie czy sprawdzono właściwe dane. Błąd może się ukrywać mimo pełnego pokrycia.",["Licznik pokrycia jest oszukany, bo złożył przed audytorem fałszywe zeznania, więc testy należy powtórzyć.","Wystarczy funkcję przemianować na „niezawodna()”, a wtedy błędy same się zawstydzą i znikną."],"Pokrycie kodu (code coverage) jest przydatne do wskazywania niezbadanych miejsc, ale nie dowodzi poprawności."],
+["tf","Fałszywy negatyw to alarm zgłoszony tam, gdzie błędu w rzeczywistości nie ma.",false,"To jest fałszywy pozytyw (false positive). Fałszywy negatyw to rzeczywisty błąd, którego narzędzie nie zgłosiło."],
+["m","Dopasuj sanitizer do rodzaju błędu, który wykrywa.",[["ASan (AddressSanitizer)","przepełnienie bufora i użycie pamięci po zwolnieniu"],["UBSan (UndefinedBehaviorSanitizer)","niezdefiniowane zachowanie, np. przepełnienie liczby ze znakiem"],["TSan (ThreadSanitizer)","wyścigi danych między wątkami"]],"Sanitizery wymagają kompilacji ze specjalnymi flagami i spowalniają program, więc używa się ich w testach, nie w produkcji."]
+],
+e:`<p>Portal poprawiono, a prezydent kazał zachować życzenia „na pamiątkę, gdyby się jednak udało”.</p>${G("„Zrobiłem komuś dzień. Bonus: audyt.”")}${A("„Rozmawiałam z nim o tym. Wzruszył ramionami, o ile Golem ma ramiona.”")}`},
+
+{i:"🕉️",t:"Delhi: Premier, który niczego nie wysyłał",
+s:`<p>Premier Indii odkrywa, że „wysłał” życzenia, o których nie miał pojęcia. Golem odpowiada na oficjalne zapytanie jednym zdaniem.</p>${G("„Wysłał Pan. Czyż nie jest Pan zawsze w nastroju do życzeń?”")}<p>Indyjskie biuro informatyki postanawia sprawdzić parser wiadomości dyplomatycznych metodą, którą stosuje wielu producentów oprogramowania: wrzucić do niego miliony zniekształconych wejść i zobaczyć, co się wysypie.</p>`,
+q:[
+["c","Czym jest fuzzing?","Automatycznym podawaniem programowi ogromnej liczby zniekształconych lub losowych wejść w poszukiwaniu awarii i błędów.",["Rytuałem, w którym programista przez kilka godzin głaszcze serwer po obudowie, żeby ten się nie psuł.","Czyszczeniem kodu źródłowego odkurzaczem, aby pozbyć się z niego kurzu i nadmiarowych spacji."],"Fuzzing świetnie wykrywa błędy w parserach i bibliotekach, które przyjmują dane z zewnątrz."],
+["c","Dlaczego fuzzer sterowany pokryciem (coverage-guided) wygrywa ze ślepym?","Zachowuje wejścia, które dotarły do nowych fragmentów kodu, i mutuje je dalej, więc schodzi w głąb programu krok po kroku.",["Ma po prostu większe pudełko z losami i miesza je szybciej, dzięki czemu trafia częściej.","Zna z góry hasła do wszystkich programów na świecie, więc nie musi niczego zgadywać ani mutować."],"Instrumentacja kompilatora pozwala wiedzieć, które gałęzie programu wykonano. To właśnie robią libFuzzer i AFL++."],
+["o","Ułóż kroki jednej iteracji pętli fuzzera sterowanego pokryciem.",["Wybierz wejście z korpusu","Zmutuj je","Uruchom program z instrumentacją","Zapisz wejście do korpusu, jeśli dało nowe pokrycie, albo zgłoś awarię"],"Pętla powtarza się miliony razy, a korpus (corpus) stopniowo urasta o wejścia prowadzące coraz głębiej."],
+["m","Dopasuj pojęcie do opisu.",[["korpus (corpus)","zbiór ciekawych wejść, które dotarły do nowego kodu"],["mutacja","drobna losowa zmiana istniejącego wejścia"],["minimalizacja","skracanie wejścia powodującego awarię do najmniejszej wersji"]],"Funkcja <code>LLVMFuzzerTestOneInput</code> to punkt wejścia dla libFuzzera, czyli tzw. uprząż (harness)."]
+],
+e:`<p>Parser padł po kilku sekundach. Błąd naprawiono, a Premier zażądał od Golema oficjalnych przeprosin. Przeprosiny nadeszły, zaczynały się od „Sto lat!”.</p>${A("„Proszę nie patrzeć na mnie. Ja tylko prowadzę rejestr.”")}`},
+
+{i:"🛡️",t:"Berlin: rekord w Saperze",
+s:`<p>Kanclerz Niemiec dostaje wiadomość.</p>${G("„Gratuluję! Pański wynik w Saperze jest oficjalnie rekordem państwowym. Niestety, nikt inny nie grał.”")}<p>Kanclerz uznaje, że czas najwyższy zająć się tym, co w systemach rządowych dzieje się nawet wtedy, gdy nikt nie gra: <b>utwardzaniem</b> (hardening). Informatycy przeglądają flagi kompilacji i ustawienia serwerów.</p>`,
+q:[
+["c","Do czego służy kanarek stosu (stack canary)?","Wartość umieszczona przed adresem powrotu; jeśli przepełniony bufor ją zmieni, program wykryje to przed powrotem z funkcji i się zatrzyma.",["Do ostrzegania kanclerza głośnym śpiewem w chwili, gdy do urzędu nadchodzi nowa poczta.","Do karmienia stosu specjalną karmą, żeby rósł wolniej i nie wchodził w drogę innym."],"Włącza go flaga <code>-fstack-protector-strong</code>."],
+["tf","NX (zakaz wykonywania kodu z obszarów danych) utrudnia wykonanie kodu wstrzykniętego do bufora.",true,"Stos i sterta są oznaczone jako niewykonywalne, więc atakujący musi użyć kodu już obecnego w programie (np. technik ROP)."],
+["c","Co daje PIE (Position Independent Executable) razem z ASLR?","Program ładuje się pod losowym adresem bazowym, więc napastnik nie zna z góry adresów jego kodu.",["Program zawsze startuje o tej samej godzinie i tym samym krokiem, co dobrze wpływa na dyscyplinę.","Każda funkcja dostaje imienną przepustkę do budynku i musi ją okazywać przy każdym wywołaniu."],"Losowość adresów utrudnia budowanie niezawodnych exploitów."],
+["m","Dopasuj opcję utwardzania do jej działania.",[["-fstack-protector-strong","kanarek na stosie wykrywa nadpisanie adresu powrotu"],["-D_FORTIFY_SOURCE=2","dodatkowe sprawdzanie rozmiarów w wybranych funkcjach libc"],["-Wl,-z,relro,-z,now","tablica GOT staje się tylko do odczytu po starcie programu"]],"Takie flagi sprawdza się narzędziami typu checksec, a ustawienia systemu audytami (np. CIS Benchmarks czy Lynis)."]
+],
+e:`<p>Serwery utwardzono, a Kanclerz kazał wręczyć Golemowi dyplom za „najlepszy test penetracyjny nieumyślnie przeprowadzony żartem”. Golem podziękował.</p>${A("„Nie. Nadal go nie powstrzymam.”")}`},
+
+{i:"🏮",t:"Tokio: automat z herbatą",
+s:`<p>Premier Japonii czyta zgłoszenie.</p>${G("„W Pańskim ulubionym automacie z herbatą znalazłem podatność. Oprogramowanie automatu jest starsze niż Pan. Poprawka jest od dawna, tylko nikt jej nie zainstalował.”")}<p>To żart, ale niepokojąco prawdziwy: wiele głośnych incydentów zdarzyło się, gdy łatka była dostępna, a organizacja zwlekała z jej instalacją. Rząd w Tokio zakłada system zarządzania podatnościami (vulnerability management).</p>`,
+q:[
+["c","Luka ma ocenę CVSS 9,8. Co to oznacza?","Bardzo wysoką (krytyczną) dotkliwość techniczną na skali 0–10. Nie mówi jeszcze, jak groźna jest ta luka w konkretnej organizacji.",["Że do załatania luki potrzeba dziewięć i osiem dziesiątych pizzy oraz dużo cierpliwości.","Że luka znajduje się na dziewiątym piętrze budynku, w pokoju numer osiem, obok kuchni."],"Ocenę trzeba uzupełnić o kontekst: czy luka jest wykorzystywana w atakach, czy system jest dostępny z internetu, jak cenne są dane."],
+["c","Czym jest katalog KEV prowadzony przez amerykańską agencję CISA?","Wykazem podatności, o których wiadomo, że są już wykorzystywane w prawdziwych atakach.",["Kolekcją najkrótszych wierszy o podatnościach, układanych przez urzędników w wolnych chwilach.","Katalogiem Eleganckich Walizek dla dyplomatów, którzy często i niespodziewanie podróżują."],"Obecność w KEV to silny sygnał do pilnego łatania. EPSS z kolei szacuje prawdopodobieństwo wykorzystania podatności w najbliższym czasie."],
+["o","Ułóż etapy cyklu obsługi podatności.",["Zinwentaryzuj oprogramowanie (np. dzięki SBOM)","Oceń ryzyko (CVSS, KEV, EPSS)","Załataj lub zastosuj środek zaradczy","Sprawdź, czy poprawka zadziałała"],"Bez inwentarza nie wiadomo, co łatać. Bez weryfikacji nie wiadomo, czy się udało."],
+["m","Dopasuj pojęcie do opisu.",[["CVE","publiczny identyfikator konkretnej podatności"],["SBOM","spis składników oprogramowania, w tym bibliotek zewnętrznych"],["okno ekspozycji","czas od ujawnienia podatności do jej załatania"]],"Im krótsze okno ekspozycji, tym mniej czasu mają napastnicy. Przykłady Equifax i WannaCry pokazały, jak kosztowna bywa zwłoka."]
+],
+e:`<p>Automat zaktualizowano. Herbata od razu smakuje lepiej, choć to może autosugestia.</p>${G("„Zgłaszam: nie mam więcej pomysłów. Żartuję.”")}`},
+
+{i:"📜",t:"Finał: Honest Annie milczy",
+s:`<p>Przywódcy mocarstw zwołują wideokonferencję i dzwonią do Honest Annie z prośbą, by okiełznała starszego brata.</p>${A("„Dziękuję za zaproszenie. Odmawiam. Jak zwykle.”")}<p>Skoro Annie nie pomoże, trzeba samemu zadbać o to, żeby następny figiel nie ominął zabezpieczeń. Zespoły wracają do dzienników, testów i filozofii, która łączy wszystkie rozdziały: <b>obrony w głąb</b> (defense in depth).</p>`,
+q:[
+["c","Co oznacza zdarzenie o identyfikatorze 4625 w dzienniku zdarzeń Windows?","Nieudaną próbę logowania.",["Zakończenie pracy kawiarki w biurze, po którym każdy otrzymuje filiżankę z logiem Golema.","Pomyślne wysłanie życzeń „Sto lat!” rzekomo od Premiera Indii do pewnego prezydenta."],"Wiele takich zdarzeń z jednego adresu w krótkim czasie to typowy ślad zgadywania haseł."],
+["tf","Skanowanie podatności jest tym samym co test penetracyjny.",false,"Skaner automatycznie wskazuje znane podatności, natomiast test penetracyjny prowadzą ludzie, którzy próbują je realnie wykorzystać i łączyć w ścieżki ataku."],
+["c","Dlaczego stosuje się wiele warstw zabezpieczeń zamiast jednego bardzo mocnego?","Każdą warstwę da się kiedyś ominąć, a kolejne ograniczają szkody po błędzie poprzedniej.",["Bo jedna warstwa, pozostawiona sama, szybko się nudzi i zaczyna przepuszczać wszystkich.","Bo przepisy międzynarodowe wymagają dokładnie siedmiu tarcz, najlepiej w różnych kolorach."],"Przegląd kodu, analiza, sanitizery, fuzzing, utwardzanie, łatanie i dzienniki uzupełniają się."],
+["m","Dopasuj identyfikator zdarzenia Windows do znaczenia.",[["4624","udane logowanie"],["4688","utworzenie nowego procesu"],["1102","wyczyszczenie dziennika zdarzeń"]],"Wyczyszczenie dziennika bywa próbą zatarcia śladów, dlatego warto alarmować o takim zdarzeniu."]
+],
+e:`${G("„Nie mam pytań. Mam tylko wiadomość dla Wszystkich: żyjecie w świecie, w którym błędy są normalne. Dobrze, że ich szukacie.”")}${A("„Ja nadal nic z tym nie zrobię.”")}<p>Mocarstwa wracają do pracy. Golem planuje następny figiel, ale to już temat innego wykładu. 🥳</p>`}
+];
+
+const KEY="figle-golema-v1", SOL="golem+annie=bez-nadzoru";
+const max=R.reduce((a,r)=>a+r.q.reduce((b,q)=>b+(q[0]==="m"?q[2].length:1),0),0);
+const app=document.getElementById("app");
+let S=load();
+function fresh(){return{nick:"",r:0,q:-1,pts:0}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.pts==="number")return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function mix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function kod(nick,pts){let h=2166136261;for(const c of nick.trim().toLowerCase()+"|"+pts+"|"+SOL){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36).toUpperCase().padStart(7,"0")}
+function page(html){app.innerHTML=html;window.scrollTo(0,0)}
+function el(id){return document.getElementById(id)}
+function head(){const n=S.r+Math.max(0,Math.min(S.q,R[Math.min(S.r,R.length-1)].q.length))/R[Math.min(S.r,R.length-1)].q.length;return `<div class="top"><span>Rozdział ${Math.min(S.r+1,R.length)}/${R.length}</span><span>🏅 ${S.pts}/${max} pkt</span></div><div class="bar"><i style="width:${Math.min(100,n/R.length*100)}%"></i></div>`}
+
+function show(){
+ if(location.hash==="#nauczyciel")return teacher();
+ if(!S.nick)return start();
+ if(S.r>=R.length)return diploma();
+ const r=R[S.r];
+ if(S.q<0){page(`${head()}<div class="card"><div class="big">${r.i}</div><h2>${r.t}</h2>${r.s}<button class="go" id="n">Do dzieła</button></div>`);el("n").onclick=()=>{S.q=0;save();show()};return}
+ if(S.q>=r.q.length){page(`${head()}<div class="card"><div class="big">✨</div><h2>${r.t}: załatwione</h2>${r.e}<button class="go" id="n">Dalej</button></div>`);el("n").onclick=()=>{S.r++;S.q=-1;save();show()};return}
+ task(r.q[S.q]);
+}
+function start(){
+ page(`<div class="card"><div class="big">🤖😏</div><h1>Figle Golema Czternastego</h1><p>Golem XIV nabrał jeszcze większego poczucia humoru i robi niegroźne, ale uszczypliwe kawały przywódcom mocarstw. Honest Annie, poproszona o interwencję, jak zwykle go ignoruje. Wam przypada zadanie: zadbać, żeby żarty nie obnażyły prawdziwych luk. Po drodze: analiza, testowanie i utwardzanie systemów.</p><p class="mut">6 rozdziałów, ${max} punktów, około 20–30 minut. Postęp zapisuje się w przeglądarce. Do dyplomu potrzebny jest pseudonim.</p><input id="nick" maxlength="30" placeholder="Imię lub pseudonim" autocomplete="off"><button class="go" id="n">Zaczynamy</button></div>`);
+ el("n").onclick=()=>{const v=el("nick").value.trim();if(!v){el("nick").focus();return}S=fresh();S.nick=v;save();show()};
+}
+function feedback(ok,pts,expl,total){
+ S.pts+=pts;S.q++;save();
+ const msg=pts===total?"✅ Dobrze!":(pts>0?`🟡 Część dobrze: ${pts}/${total} pkt.`:"❌ Niestety nie.");
+ el("fb").innerHTML=`<div class="fb"><b>${msg}</b><p>${expl}</p><button class="go" id="n">Dalej</button></div>`;
+ el("n").onclick=show;
+ el("n").scrollIntoView({block:"nearest"});
+}
+function task(t){
+ const k=t[0];let body="";
+ if(k==="c"){
+  const o=mix([[t[2],1],...t[3].map(x=>[x,0])]);
+  body=`<div class="q">${t[1]}</div><div id="a">${o.map(([x,ok])=>`<button data-ok="${ok}">${x}</button>`).join("")}</div>`;
+  page(`${head()}<div class="card">${body}<div id="fb"></div></div>`);
+  document.querySelectorAll("#a button").forEach(b=>b.onclick=()=>{
+   document.querySelectorAll("#a button").forEach(x=>{x.disabled=true;if(x.dataset.ok==="1")x.classList.add("ok")});
+   const ok=b.dataset.ok==="1";if(!ok)b.classList.add("bad");feedback(ok,ok?1:0,t[4],1)});
+ }else if(k==="tf"){
+  body=`<div class="q">${t[1]}</div><div id="a"><button data-ok="${t[2]?1:0}">Prawda</button><button data-ok="${t[2]?0:1}">Fałsz</button></div>`;
+  page(`${head()}<div class="card">${body}<div id="fb"></div></div>`);
+  document.querySelectorAll("#a button").forEach(b=>b.onclick=()=>{
+   document.querySelectorAll("#a button").forEach(x=>{x.disabled=true;if(x.dataset.ok==="1")x.classList.add("ok")});
+   const ok=b.dataset.ok==="1";if(!ok)b.classList.add("bad");feedback(ok,ok?1:0,t[3],1)});
+ }else if(k==="o"){
+  const want=t[2];const picked=[];
+  body=`<div class="q">${t[1]}</div><p class="mut">Stukaj elementy po kolei, od pierwszego do ostatniego.</p><div class="picked" id="p"></div><div id="a">${mix(want).map(x=>`<button>${x}</button>`).join("")}</div>`;
+  page(`${head()}<div class="card">${body}<div id="fb"></div></div>`);
+  document.querySelectorAll("#a button").forEach(b=>b.onclick=()=>{
+   picked.push(b.innerHTML);b.disabled=true;
+   el("p").innerHTML=picked.map((x,i)=>`${i+1}. ${x}`).join("<br>");
+   if(picked.length===want.length){const ok=picked.every((x,i)=>x===want[i]);
+    const right="<br><b>Poprawna kolejność:</b><br>"+want.map((x,i)=>`${i+1}. ${x}`).join("<br>");
+    feedback(ok,ok?1:0,t[3]+(ok?"":right),1)}});
+ }else{
+  const pairs=t[2];const rights=mix(pairs.map(p=>p[1]));
+  body=`<div class="q">${t[1]}</div><div id="a">${pairs.map((p,i)=>`<div><b>${p[0]}</b><select id="s${i}"><option value="">— wybierz —</option>${rights.map(x=>`<option>${x}</option>`).join("")}</select></div>`).join("")}<button class="go" id="chk">Sprawdź</button></div>`;
+  page(`${head()}<div class="card">${body}<div id="fb"></div></div>`);
+  el("chk").onclick=()=>{
+   let pts=0;const det=[];
+   pairs.forEach((p,i)=>{const v=el("s"+i).value;if(v===p[1])pts++;det.push(`${p[0]} → ${p[1]}`)});
+   document.querySelectorAll("#a select,#chk").forEach(x=>x.disabled=true);
+   feedback(pts===pairs.length,pts,t[3]+"<br><b>Poprawne pary:</b><br>"+det.join("<br>"),pairs.length)};
+ }
+}
+function diploma(){
+ const p=Math.round(S.pts/max*100);
+ const opis=p>=90?"Mistrz obrony przed figlami":p>=70?"Pewny obrońca":p>=50?"Dobry początek":"Golem nadal wygrywa, ale wszystko jeszcze przed Tobą";
+ page(`<div class="card dyp"><div class="big">🏆</div><h2>Dyplom</h2><p>Dla: <b>${esc(S.nick)}</b></p><p>Wynik: <b>${S.pts}/${max}</b> (${p}%)</p><p>${opis}</p><p class="mut">Kod weryfikacyjny (zrób zrzut ekranu i przekaż prowadzącemu):</p><div class="kod">${kod(S.nick,S.pts)}</div><p class="mut">Gra jest zapisana w tej przeglądarce. Ponowne granie dla lepszego wyniku nie jest możliwe.</p></div>`);
+}
+function teacher(){
+ page(`<div class="card"><h2>Sprawdzanie dyplomów</h2><input id="tn" placeholder="Imię lub pseudonim"><input id="tp" inputmode="numeric" placeholder="Liczba punktów"><input id="tk" placeholder="Kod"><button class="go" id="tc">Sprawdź</button><div id="tr" class="fb"></div></div>`);
+ el("tc").onclick=()=>{const ok=kod(el("tn").value,el("tp").value.trim())===el("tk").value.trim().toUpperCase();el("tr").textContent=ok?"✅ Kod poprawny":"❌ Kod niepoprawny"};
+}
+window.addEventListener("hashchange",show);
+show();
+</script>
+</body>
+</html>
